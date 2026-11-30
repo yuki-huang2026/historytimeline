@@ -30,9 +30,11 @@ st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 
 st.markdown(f"""
     <style>
+    /* 彻底干掉顶部白条 */
+    header[data-testid="stHeader"] {{ display: none !important; }}
     #MainMenu {{visibility: hidden;}}
-    header {{visibility: hidden;}}
     footer {{visibility: hidden;}}
+    html, body {{ margin: 0 !important; padding: 0 !important; }}
 
     .stApp {{
         background-size: cover; background-position: center; background-attachment: fixed;
@@ -71,15 +73,16 @@ st.markdown(f"""
     }}
     .stButton>button:hover {{ background-color: rgba(100, 150, 200, 0.9) !important; color: white !important; }}
 
+    /* 🔥 调整1：将三个导航 Tab 按钮的字体调大 */
     div[data-testid="stHorizontalBlock"] button {{
         background: linear-gradient(145deg, #ffffff, #e6e6e6) !important;
         color: #1C3A5E !important;
         border-radius: 15px !important;
         border: 1px solid rgba(255,255,255,0.8) !important;
         box-shadow: 5px 5px 10px rgba(0,0,0,0.1), -5px -5px 10px rgba(255,255,255,0.8) !important;
-        font-size: 18px !important;
+        font-size: 22px !important;  /* 调大字号：18px -> 22px */
         font-weight: bold !important;
-        padding: 15px 0 !important;
+        padding: 18px 0 !important; /* 稍微增加内边距让按钮看起来更大气 */
         transition: all 0.1s ease !important;
     }}
     div[data-testid="stHorizontalBlock"] button:active {{
@@ -87,12 +90,19 @@ st.markdown(f"""
         transform: translateY(2px) !important;
     }}
 
+    /* 🔥 调整2：调大加载提示、成功/失败提示的字号 */
+    div[data-testid="stSpinner"] p, 
+    div[data-testid="stAlert"] p {{
+        font-size: 18px !important; 
+        font-weight: bold !important;
+        color: #1C3A5E !important;
+    }}
+
     .stMarkdown table {{ border-collapse: collapse; width: 100%; margin: 15px 0; background-color: rgba(255, 255, 255, 0.95) !important; border-radius: 10px; overflow: hidden; }}
     .stMarkdown th {{ background-color: #1C3A5E !important; color: white !important; padding: 12px; }}
     .stMarkdown td {{ border-bottom: 1px solid rgba(0,0,0,0.05); padding: 12px; color: #333 !important; }}
 
-    /* tab2 / tab3 正文白底：AI 输出的段落、列表、小标题、引用统一铺白卡片，
-       与 tab1 表格白底观感一致。tab1 的大标题是 h1、时间轴走 iframe，均不受影响。 */
+    /* tab2 / tab3 正文白底（保持不变） */
     .stMarkdown p, .stMarkdown ul, .stMarkdown ol, .stMarkdown blockquote,
     .stMarkdown h2, .stMarkdown h3 {{
         background-color: rgba(255, 255, 255, 0.95) !important;
@@ -112,10 +122,8 @@ st.markdown(f"""
     .stMarkdown li {{ color: #333 !important; line-height: 1.9; margin-bottom: 4px; }}
     .stMarkdown li::marker {{ color: #1C3A5E; }}
     .stMarkdown strong {{ color: #1C3A5E !important; }}
-    /* 表格与正文卡片之间的间距收紧，整页拼起来更像一张完整的纸 */
     .stMarkdown table {{ margin: 6px 0 14px 0 !important; }}
     .stMarkdown code {{ background-color: rgba(255,255,255,0.95) !important; padding: 2px 6px; border-radius: 5px; }}
-
 
     .global-backtop {{ position: fixed; bottom: 40px; right: 40px; z-index: 9999; width: 50px; height: 50px; cursor: pointer; opacity: 0.8; }}
     </style>
@@ -340,7 +348,6 @@ if st.session_state.tab == "time":
                     + "</div></body></html>"
                 )
 
-                # 关键：iframe 高度按卡片数动态计算。写死 800 会把第 4 条之后的卡片裁掉。
                 components.html(full_html, height=140 + 240 * len(events), scrolling=False)
 
                 with st.expander("查看解析结果（调试用）"):
