@@ -68,21 +68,20 @@ st.markdown(f"""
         z-index: -1;
     }}
 
-    /* 🔥 关键修改：彻底剥离 block-container 的背景、圆角、阴影，白条彻底消失 */
-    .main .block-container,
+    /* 🔥 核心修改：针对你当前版本的 DOM 结构，彻底剥离新版容器的背景、圆角、阴影，让白条消失 */
     [data-testid="stMainBlockContainer"],
-    .block-container,
-    .main .block-container > div,
-    [data-testid="stMainBlockContainer"] > div {{
+    div.block-container,
+    div[data-testid="stMain"] > div {{
         background: transparent !important;
         background-color: transparent !important;
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
         backdrop-filter: none !important;
     }}
 
-    /* 保留原有的居中布局和间距，只去掉背景色 */
-    .main .block-container, [data-testid="stMainBlockContainer"] {{
+    /* 保留原有的居中布局和间距（防止去掉背景后布局变样） */
+    [data-testid="stMainBlockContainer"], div.block-container {{
         max-width: 1000px !important; 
         margin: 0 auto !important;
         padding: 2rem 3rem !important; 
