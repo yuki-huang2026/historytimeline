@@ -30,29 +30,23 @@ st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 
 st.markdown(f"""
     <style>
-    /* 彻底干掉顶部白条及所有可能残留的顶栏元素 */
-    header[data-testid="stHeader"], 
-    [data-testid="stHeader"], 
-    [data-testid="stToolbar"], 
-    [data-testid="stDecoration"],
-    [data-testid="stStatusWidget"],
-    .stDeployButton {{ 
-        display: none !important; 
-        height: 0 !important; 
-        min-height: 0 !important; 
-        visibility: hidden !important; 
+    /* 隐藏 Streamlit 自带装饰 */
+    header, header[data-testid="stHeader"], [data-testid="stHeader"],
+    [data-testid="stToolbar"], [data-testid="stDecoration"],
+    #MainMenu, footer, nav[data-testid="stNav"] {{
+        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
     }}
-    #MainMenu {{visibility: hidden;}}
-    footer {{visibility: hidden;}}
+
     html, body {{ margin: 0 !important; padding: 0 !important; }}
-    /* 清零顶部容器为顶栏预留的空白，消除顶部白条 */
-    .stApp {{ padding-top: 0 !important; margin-top: 0 !important; }}
-    div[data-testid="stAppViewContainer"], section[data-testid="stAppViewContainer"] {{ padding-top: 0 !important; margin-top: 0 !important; }}
-    .stMainBlockContainer {{ padding-top: 0 !important; }}
 
     .stApp {{
-        background-size: cover; background-position: center; background-attachment: fixed;
-        animation: bgSlider 24s infinite;
+        padding-top: 0 !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        animation: bgSlider 24s infinite !important;
     }}
     @keyframes bgSlider {{
         0%, 30% {{ background-image: url('{bg1}'); }}
@@ -61,42 +55,65 @@ st.markdown(f"""
     }}
 
     .stApp::before {{
-        content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+        content: "";
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
         background-color: rgba(245, 235, 210, 0.85);
         z-index: -1;
     }}
 
+    /* ★ 关键：block-container 彻底透明，白条消失 ★ */
+    .main .block-container,
+    .main .block-container > div,
+    .main .block-container > div > div,
+    .main .block-container > div > div > div {{
+        background-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+    }}
+
     .main .block-container {{
-        max-width: 1000px !important; margin: 0 auto !important;
-        background-color: rgba(255, 255, 255, 0.4);
-        backdrop-filter: blur(10px); border-radius: 20px;
-        padding: 2rem 3rem; margin-top: 2rem;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.8);
+        max-width: 1000px !important;
+        margin: 0 auto !important;
+        padding: 1rem 1.5rem !important;
     }}
 
     h1, h2, h3 {{ font-family: 'KaiTi', '思源黑体', sans-serif; color: #1C3A5E !important; }}
 
     .stTextInput>div>div>input {{
-        border-radius: 20px !important; background-color: rgba(255, 255, 255, 0.9) !important;
-        background-image: url('{search_url}'); background-size: 20px;
-        background-position: 12px center; background-repeat: no-repeat; padding-left: 40px !important;
+        border-radius: 20px !important;
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        background-image: url('{search_url}');
+        background-size: 20px;
+        background-position: 12px center;
+        background-repeat: no-repeat;
+        padding-left: 40px !important;
     }}
     .stButton>button {{
-        background-color: rgba(135, 180, 220, 0.8) !important; color: #1C3A5E !important;
-        border-radius: 20px !important; border: none !important; font-weight: bold; width: 100%; transition: all 0.3s;
+        background-color: rgba(135, 180, 220, 0.8) !important;
+        color: #1C3A5E !important;
+        border-radius: 20px !important;
+        border: none !important;
+        font-weight: bold;
+        width: 100%;
+        transition: all 0.3s;
     }}
-    .stButton>button:hover {{ background-color: rgba(100, 150, 200, 0.9) !important; color: white !important; }}
+    .stButton>button:hover {{
+        background-color: rgba(100, 150, 200, 0.9) !important;
+        color: white !important;
+    }}
 
-    /* 🔥 调整1：将三个导航 Tab 按钮的字体调大 */
     div[data-testid="stHorizontalBlock"] button {{
         background: linear-gradient(145deg, #ffffff, #e6e6e6) !important;
         color: #1C3A5E !important;
         border-radius: 15px !important;
         border: 1px solid rgba(255,255,255,0.8) !important;
         box-shadow: 5px 5px 10px rgba(0,0,0,0.1), -5px -5px 10px rgba(255,255,255,0.8) !important;
-        font-size: 22px !important;  /* 调大字号：18px -> 22px */
+        font-size: 22px !important;
         font-weight: bold !important;
-        padding: 18px 0 !important; /* 稍微增加内边距让按钮看起来更大气 */
+        padding: 18px 0 !important;
         transition: all 0.1s ease !important;
     }}
     div[data-testid="stHorizontalBlock"] button:active {{
@@ -104,19 +121,32 @@ st.markdown(f"""
         transform: translateY(2px) !important;
     }}
 
-    /* 🔥 调整2：调大加载提示、成功/失败提示的字号 */
-    div[data-testid="stSpinner"] p, 
+    div[data-testid="stSpinner"] p,
     div[data-testid="stAlert"] p {{
-        font-size: 18px !important; 
+        font-size: 18px !important;
         font-weight: bold !important;
         color: #1C3A5E !important;
     }}
 
-    .stMarkdown table {{ border-collapse: collapse; width: 100%; margin: 15px 0; background-color: rgba(255, 255, 255, 0.95) !important; border-radius: 10px; overflow: hidden; }}
-    .stMarkdown th {{ background-color: #1C3A5E !important; color: white !important; padding: 12px; }}
-    .stMarkdown td {{ border-bottom: 1px solid rgba(0,0,0,0.05); padding: 12px; color: #333 !important; }}
+    .stMarkdown table {{
+        border-collapse: collapse;
+        width: 100%;
+        margin: 15px 0;
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        border-radius: 10px;
+        overflow: hidden;
+    }}
+    .stMarkdown th {{
+        background-color: #1C3A5E !important;
+        color: white !important;
+        padding: 12px;
+    }}
+    .stMarkdown td {{
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        padding: 12px;
+        color: #333 !important;
+    }}
 
-    /* tab2 / tab3 正文白底（保持不变） */
     .stMarkdown p, .stMarkdown ul, .stMarkdown ol, .stMarkdown blockquote,
     .stMarkdown h2, .stMarkdown h3 {{
         background-color: rgba(255, 255, 255, 0.95) !important;
@@ -133,13 +163,30 @@ st.markdown(f"""
         padding: 12px 18px;
         border-left: 5px solid rgba(135, 180, 220, 0.9);
     }}
-    .stMarkdown li {{ color: #333 !important; line-height: 1.9; margin-bottom: 4px; }}
+    .stMarkdown li {{
+        color: #333 !important;
+        line-height: 1.9;
+        margin-bottom: 4px;
+    }}
     .stMarkdown li::marker {{ color: #1C3A5E; }}
     .stMarkdown strong {{ color: #1C3A5E !important; }}
     .stMarkdown table {{ margin: 6px 0 14px 0 !important; }}
-    .stMarkdown code {{ background-color: rgba(255,255,255,0.95) !important; padding: 2px 6px; border-radius: 5px; }}
+    .stMarkdown code {{
+        background-color: rgba(255,255,255,0.95) !important;
+        padding: 2px 6px;
+        border-radius: 5px;
+    }}
 
-    .global-backtop {{ position: fixed; bottom: 40px; right: 40px; z-index: 9999; width: 50px; height: 50px; cursor: pointer; opacity: 0.8; }}
+    .global-backtop {{
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        z-index: 9999;
+        width: 50px;
+        height: 50px;
+        cursor: pointer;
+        opacity: 0.8;
+    }}
     </style>
 
     <a href="#top"><img src="{backtop_url}" class="global-backtop" alt="Back to top"></a>
