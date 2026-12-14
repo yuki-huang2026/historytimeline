@@ -30,51 +30,53 @@ st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 
 st.markdown(f"""
     <style>
-    /* ===== 顶部白条：全面清除 ===== */
-    header,
-    header[data-testid="stHeader"],
-    [data-testid="stHeader"],
-    [data-testid="stToolbar"],
-    [data-testid="stDecoration"],
-    #MainMenu,
-    footer,
-    nav[data-testid="stNav"],
+    /* ===== 白条终结者 ===== */
+    /* 隐藏 Streamlit 自带装饰元素 */
+    header, header[data-testid="stHeader"], [data-testid="stHeader"],
+    [data-testid="stToolbar"], [data-testid="stDecoration"],
+    #MainMenu, footer, nav[data-testid="stNav"],
     div[data-testid="stNotificationContainer"] {{
         display: none !important;
         height: 0 !important;
         min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
-        background: transparent !important;
     }}
 
-    /* 所有外层容器：顶部留白清零 */
-    .stApp,
+    /* html/body 基础清零 + 米色兜底 */
+    html, body {{
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: rgba(245, 235, 210, 0.85) !important;
+    }}
+
+    /* .stApp 本身：只清留白，不动背景轮播！ */
+    .stApp {{
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }}
+
+    /* 所有 Streamlit 子容器：白色背景全部换成米色，顶部留白清零 */
     [data-testid="stAppViewContainer"],
     section[data-testid="stAppViewContainer"],
     [data-testid="stMain"],
     [data-testid="stMainBlockContainer"],
     .stMainBlockContainer,
     .main,
-    .main > div {{
+    .main > div,
+    .main > div > div,
+    div[data-testid="stVerticalBlock"] > div {{
+        background-color: rgba(245, 235, 210, 0.85) !important;
         padding-top: 0 !important;
         margin-top: 0 !important;
-        background: transparent !important;
     }}
 
-    /* html/body 基础清零 */
-    html, body {{
-        margin: 0 !important;
-        padding: 0 !important;
-        background: transparent !important;
-    }}
-
-    /* ===== 背景图轮播 ===== */
+    /* ===== 背景图轮播（.stApp 专属，不受上面影响） ===== */
     .stApp {{
-        background-size: cover;
-        background-position: center;
-        background-attachment: fixed;
-        animation: bgSlider 24s infinite;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        animation: bgSlider 24s infinite !important;
     }}
     @keyframes bgSlider {{
         0%, 30% {{ background-image: url('{bg1}'); }}
@@ -88,11 +90,11 @@ st.markdown(f"""
         position: fixed;
         top: 0; left: 0;
         width: 100vw; height: 100vh;
-        background-color: rgba(245, 235, 210, 0.85);
+        background-color: rgba(245, 235, 210, 0.35);
         z-index: -1;
     }}
 
-    /* 内容区卡片 */
+    /* 内容区卡片：margin-top 从 2rem 改成 0.5rem，紧贴顶部 */
     .main .block-container {{
         max-width: 1000px !important;
         margin: 0 auto !important;
@@ -100,7 +102,7 @@ st.markdown(f"""
         backdrop-filter: blur(10px);
         border-radius: 20px;
         padding: 2rem 3rem;
-        margin-top: 2rem;
+        margin-top: 0.5rem !important;
         box-shadow: 0 8px 32px rgba(0,0,0,0.1);
         border: 1px solid rgba(255,255,255,0.8);
     }}
