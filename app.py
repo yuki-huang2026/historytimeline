@@ -26,11 +26,12 @@ search_url = "https://cdn.jsdelivr.net/gh/yuki-huang2026/historytimeline@main/se
 # ============================================================
 # 3. 页面样式
 # ============================================================
-st.markdown('<div id="top"></div>', unsafe_allow_html=True)
+# 🔥 关键修改 1：将 div 改为 span，防止被解析为块级元素产生空 p 标签
+st.markdown('<span id="top"></span>', unsafe_allow_html=True)
 
 st.markdown(f"""
     <style>
-    /* 彻底干掉顶部白条及所有可能残留的顶栏元素 */
+    /* 彻底干掉顶部残留及各种装饰 */
     header, 
     header[data-testid="stHeader"], 
     [data-testid="stHeader"], 
@@ -47,10 +48,29 @@ st.markdown(f"""
     footer {{visibility: hidden;}}
     html, body {{ margin: 0 !important; padding: 0 !important; }}
     
-    /* 清零顶部容器为顶栏预留的空白 */
+    /* 清零顶部容器的默认留白 */
     .stApp {{ padding-top: 0 !important; margin-top: 0 !important; }}
     div[data-testid="stAppViewContainer"], section[data-testid="stAppViewContainer"] {{ padding-top: 0 !important; margin-top: 0 !important; }}
-    .stMainBlockContainer {{ padding-top: 0 !important; }}
+    
+    /* 🔥 关键修改 2：针对新版 DOM，彻底取消主容器的所有背景、阴影和边框 */
+    [data-testid="stMainBlockContainer"],
+    div.block-container,
+    div[data-testid="stMain"] > div {{
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        backdrop-filter: none !important;
+    }}
+
+    /* 保留原有的居中布局和间距，只去背景 */
+    [data-testid="stMainBlockContainer"], div.block-container {{
+        max-width: 1000px !important; 
+        margin: 0 auto !important;
+        padding: 2rem 3rem !important; 
+        margin-top: 2rem !important;
+    }}
 
     .stApp {{
         background-size: cover; background-position: center; background-attachment: fixed;
@@ -68,26 +88,6 @@ st.markdown(f"""
         z-index: -1;
     }}
 
-    /* 🔥 核心修改：针对你当前版本的 DOM 结构，彻底剥离新版容器的背景、圆角、阴影，让白条消失 */
-    [data-testid="stMainBlockContainer"],
-    div.block-container,
-    div[data-testid="stMain"] > div {{
-        background: transparent !important;
-        background-color: transparent !important;
-        box-shadow: none !important;
-        border: none !important;
-        border-radius: 0 !important;
-        backdrop-filter: none !important;
-    }}
-
-    /* 保留原有的居中布局和间距（防止去掉背景后布局变样） */
-    [data-testid="stMainBlockContainer"], div.block-container {{
-        max-width: 1000px !important; 
-        margin: 0 auto !important;
-        padding: 2rem 3rem !important; 
-        margin-top: 2rem !important;
-    }}
-
     h1, h2, h3 {{ font-family: 'KaiTi', '思源黑体', sans-serif; color: #1C3A5E !important; }}
 
     .stTextInput>div>div>input {{
@@ -101,7 +101,7 @@ st.markdown(f"""
     }}
     .stButton>button:hover {{ background-color: rgba(100, 150, 200, 0.9) !important; color: white !important; }}
 
-    /* 🔥 调整1：将三个导航 Tab 按钮的字体调大 */
+    /* 导航 Tab 按钮 */
     div[data-testid="stHorizontalBlock"] button {{
         background: linear-gradient(145deg, #ffffff, #e6e6e6) !important;
         color: #1C3A5E !important;
@@ -118,7 +118,7 @@ st.markdown(f"""
         transform: translateY(2px) !important;
     }}
 
-    /* 🔥 调整2：调大加载提示、成功/失败提示的字号 */
+    /* 加载提示、成功/失败提示 */
     div[data-testid="stSpinner"] p, 
     div[data-testid="stAlert"] p {{
         font-size: 18px !important; 
@@ -130,9 +130,9 @@ st.markdown(f"""
     .stMarkdown th {{ background-color: #1C3A5E !important; color: white !important; padding: 12px; }}
     .stMarkdown td {{ border-bottom: 1px solid rgba(0,0,0,0.05); padding: 12px; color: #333 !important; }}
 
-    /* tab2 / tab3 正文白底（保持不变） */
-    .stMarkdown p, .stMarkdown ul, .stMarkdown ol, .stMarkdown blockquote,
-    .stMarkdown h2, .stMarkdown h3 {{
+    /* 🔥 关键修改 3：加入 :not(:empty) 伪类，剔除所有空标签的干扰，防止顶部空白条 */
+    .stMarkdown p:not(:empty), .stMarkdown ul:not(:empty), .stMarkdown ol:not(:empty), 
+    .stMarkdown blockquote:not(:empty), .stMarkdown h2:not(:empty), .stMarkdown h3:not(:empty) {{
         background-color: rgba(255, 255, 255, 0.95) !important;
         border-radius: 10px;
         padding: 14px 18px;
@@ -142,7 +142,7 @@ st.markdown(f"""
         color: #333 !important;
         line-height: 1.9;
     }}
-    .stMarkdown h2, .stMarkdown h3 {{
+    .stMarkdown h2:not(:empty), .stMarkdown h3:not(:empty) {{
         color: #1C3A5E !important;
         padding: 12px 18px;
         border-left: 5px solid rgba(135, 180, 220, 0.9);
