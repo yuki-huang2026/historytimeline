@@ -26,7 +26,6 @@ search_url = "https://cdn.jsdelivr.net/gh/yuki-huang2026/historytimeline@main/se
 # ============================================================
 # 3. 页面样式
 # ============================================================
-# 删除了原先的空标签，防止生成白条
 st.markdown(f"""
     <style>
     /* 彻底干掉顶部残留及各种装饰 */
@@ -44,11 +43,16 @@ st.markdown(f"""
     }}
     #MainMenu {{visibility: hidden;}}
     footer {{visibility: hidden;}}
-    html, body {{ margin: 0 !important; padding: 0 !important; }}
     
-    /* 清零顶部容器的默认留白 */
-    .stApp {{ padding-top: 0 !important; margin-top: 0 !important; }}
-    div[data-testid="stAppViewContainer"], section[data-testid="stAppViewContainer"] {{ padding-top: 0 !important; margin-top: 0 !important; }}
+    /* 彻底清零所有可能的顶部留白 */
+    html, body {{ margin: 0 !important; padding: 0 !important; }}
+    .stApp, 
+    div[data-testid="stAppViewContainer"], 
+    section[data-testid="stAppViewContainer"],
+    div[data-testid="stMain"] {{ 
+        padding-top: 0 !important; 
+        margin-top: 0 !important; 
+    }}
     
     /* 取消主容器的所有背景、阴影和边框 */
     [data-testid="stMainBlockContainer"],
@@ -62,12 +66,11 @@ st.markdown(f"""
         backdrop-filter: none !important;
     }}
 
-    /* 保留原有的居中布局和间距 */
+    /* 保留原有的居中布局，去掉原先的 margin-top 让整体更贴顶 */
     [data-testid="stMainBlockContainer"], div.block-container {{
         max-width: 1000px !important; 
         margin: 0 auto !important;
-        padding: 2rem 3rem !important; 
-        margin-top: 2rem !important;
+        padding: 1rem 3rem !important; 
     }}
 
     .stApp {{
@@ -84,18 +87,6 @@ st.markdown(f"""
         content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
         background-color: rgba(245, 235, 210, 0.85);
         z-index: -1;
-    }}
-
-    /* 🔥 终极视觉遮罩：盖住页面顶部 150px 的区域，让白条彻底隐形，但不会挡住任何按钮 */
-    .top-mask {{
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 150px;
-        background-color: rgba(245, 235, 210, 0.85); /* 与背景遮罩色完全一致 */
-        z-index: 9998;
-        pointer-events: none; /* 鼠标点击直接穿透，不影响操作 */
     }}
 
     h1, h2, h3 {{ font-family: 'KaiTi', '思源黑体', sans-serif; color: #1C3A5E !important; }}
@@ -140,7 +131,7 @@ st.markdown(f"""
     .stMarkdown th {{ background-color: #1C3A5E !important; color: white !important; padding: 12px; }}
     .stMarkdown td {{ border-bottom: 1px solid rgba(0,0,0,0.05); padding: 12px; color: #333 !important; }}
 
-    /* 正文白底卡片（只对有内容的元素生效，彻底避开空标签） */
+    /* 正文白底卡片（:not(:empty) 确保空标签不会变成白条） */
     .stMarkdown p:not(:empty), .stMarkdown ul:not(:empty), .stMarkdown ol:not(:empty), 
     .stMarkdown blockquote:not(:empty), .stMarkdown h2:not(:empty), .stMarkdown h3:not(:empty) {{
         background-color: rgba(255, 255, 255, 0.95) !important;
@@ -166,16 +157,13 @@ st.markdown(f"""
     .global-backtop {{ position: fixed; bottom: 40px; right: 40px; z-index: 9999; width: 50px; height: 50px; cursor: pointer; opacity: 0.8; }}
     </style>
 
-    <!-- 终极遮罩层，强行盖住顶部白条 -->
-    <div class="top-mask"></div>
-    
     <!-- 回到顶部按钮 -->
     <div id="top"></div>
     <a href="#top"><img src="{backtop_url}" class="global-backtop" alt="Back to top"></a>
 """, unsafe_allow_html=True)
 
 st.markdown(f"""
-    <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px; margin-top: 30px;">
+    <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px; margin-top: 10px;">
         <img src="{logo_url}" style="width: 60px; height: 40px; object-fit: contain; margin-right: 15px;">
         <h1 style="margin: 0; font-size: 40px;">时空经纬：数字人文历史助手</h1>
     </div>
