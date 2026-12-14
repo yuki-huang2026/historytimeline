@@ -31,10 +31,13 @@ st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 st.markdown(f"""
     <style>
     /* 彻底干掉顶部白条 */
-    header[data-testid="stHeader"] {{ display: none !important; }}
+    header[data-testid="stHeader"] {{ display: none !important; height: 0 !important; min-height: 0 !important; }}
     #MainMenu {{visibility: hidden;}}
     footer {{visibility: hidden;}}
     html, body {{ margin: 0 !important; padding: 0 !important; }}
+    /* 清零顶部容器为顶栏预留的空白，消除顶部白条 */
+    .stApp {{ padding-top: 0 !important; }}
+    div[data-testid="stAppViewContainer"], section[data-testid="stAppViewContainer"] {{ padding-top: 0 !important; }}
 
     .stApp {{
         background-size: cover; background-position: center; background-attachment: fixed;
