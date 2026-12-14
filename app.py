@@ -30,14 +30,27 @@ st.markdown('<div id="top"></div>', unsafe_allow_html=True)
 
 st.markdown(f"""
     <style>
-    /* 彻底干掉顶部白条 */
-    header[data-testid="stHeader"] {{ display: none !important; height: 0 !important; min-height: 0 !important; }}
+    /* 彻底干掉顶部白条：移除顶栏/工具条/右上角装饰按钮/菜单/页脚及其占位 */
+    header, [data-testid="stHeader"], [data-testid="stHeader"] > *,
+    [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer {{
+        display: none !important;
+        height: 0 !important; min-height: 0 !important;
+        margin: 0 !important; padding: 0 !important;
+        background: transparent !important;
+    }}
+    /* 清零顶部各层容器为顶栏预留的空白（不影响下方内容卡片样式） */
+    html, body, .stApp,
+    div[data-testid="stAppViewContainer"], section[data-testid="stAppViewContainer"],
+    [data-testid="stAppViewContainer"],
+    main, [data-testid="stMain"], [data-testid="stMainBlockContainer"] {{
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }}
+    /* 让外层容器背景透明，透出米色遮罩，避免残留白色缝隙 */
+    .stApp, [data-testid="stAppViewContainer"] {{ background-color: transparent !important; }}
     #MainMenu {{visibility: hidden;}}
     footer {{visibility: hidden;}}
     html, body {{ margin: 0 !important; padding: 0 !important; }}
-    /* 清零顶部容器为顶栏预留的空白，消除顶部白条 */
-    .stApp {{ padding-top: 0 !important; }}
-    div[data-testid="stAppViewContainer"], section[data-testid="stAppViewContainer"] {{ padding-top: 0 !important; }}
 
     .stApp {{
         background-size: cover; background-position: center; background-attachment: fixed;
